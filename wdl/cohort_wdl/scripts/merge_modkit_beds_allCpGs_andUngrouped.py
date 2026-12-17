@@ -162,6 +162,7 @@ if __name__ == "__main__":
     parser.add_argument(
         '--merge_groups',
         nargs='*',        # '+' = one or more, '*' = zero or more
+        default=[],
         type=str,
         help='A space-separated list of groups to merge: hap1, hap2, ungrouped. if none are provided all three will be merged.'
     )
@@ -186,7 +187,7 @@ if __name__ == "__main__":
     # methylation matches Variant genoytpes - not methylation status 
 
     # if a particular merge is input only run that
-    if len(args.merge_groups) > 0:
+    if args.merge_groups:
         if 'hap1' in args.merge_groups:
             merge_beds(hap1_gs, output_dir, 'hap1')
         if 'hap2' in args.merge_groups:
