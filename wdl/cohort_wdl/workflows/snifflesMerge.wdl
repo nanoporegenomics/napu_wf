@@ -57,11 +57,11 @@ task snifflesMerge_t {
     
     # store sample ids and their associated localized snf files
     SNFS=(~{sep=" " snfFiles})
-    IDS=(~{sep=" " sampleIds})
+    IDS=(~{sep=" " snfSampleIDs})
 
     # check that they equal in length
     if [ "${#SNFS[@]}" -ne "${#IDS[@]}" ]; then
-      echo "snfFiles and sampleIds have different lengths" >&2
+      echo "snfFiles and snfSampleIDs have different lengths" >&2
       exit 1
     fi
 
