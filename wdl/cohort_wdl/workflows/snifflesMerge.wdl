@@ -5,6 +5,7 @@ version 1.0
 workflow run_sniffles_merge{
   input {
     Array[File] snfFiles
+    Array[String] snfSampleIDs
     File reference
     String cohort 
     Int numSamples
@@ -16,6 +17,7 @@ workflow run_sniffles_merge{
   call snifflesMerge_t as snifflesMerge{
     input:
         snfFiles  = snfFiles,
+        snfSampleIDs = snfSampleIDs,
         referenceFa = reference,
         cohort = cohort,
         numSamples = numSamples,
@@ -32,6 +34,7 @@ workflow run_sniffles_merge{
 task snifflesMerge_t {
   input {
     Array[File] snfFiles
+    Array[File] snfSampleIDs
     Int threads = 64
     File referenceFa
     String cohort 
@@ -52,8 +55,29 @@ task snifflesMerge_t {
     set -u
     set -o xtrace
     
+    # store sample ids and their associated localized snf files
+    SNFS=(~{sep=" " snfFiles})
+    IDS=(~{sep=" " sampleIds})
+
+    # check that they equal in length
+    if [ "${#SNFS[@]}" -ne "${#IDS[@]}" ]; then
+      echo "snfFiles and sampleIds have different lengths" >&2
+      exit 1
+    fi
+
+    # make the tsv snf \t id
+    for i in "${!SNFS[@]}"; do
+      printf '%s\t%s\n' "${SNFS[$i]}" "${IDS[$i]}"
+    done > snf_input.tsv
+
+    sniffles ~{phaseArg} ~{maxInMemArg} \
+      --input snf_input.tsv \
+      --vcf ~{cohort}_multisample.vcf.gz \
+      --reference ~{referenceFa}
+
+
     # Multi-Sample SV Calling command:
-    sniffles ~{phaseArg} ~{maxInMemArg} --input ~{sep=" " snfFiles} --vcf ~{cohort}_multisample.vcf.gz --reference ~{referenceFa}
+    #sniffles ~{phaseArg} ~{maxInMemArg} --input ~{sep=" " snfFiles} --vcf ~{cohort}_multisample.vcf.gz --reference ~{referenceFa}
 
 
   >>>
@@ -66,7 +90,7 @@ task snifflesMerge_t {
 
   runtime {
     preemptible: 0
-    docker: "meredith705/card_sniffles:2.7.5"
+    docker: "meredith705/card_sniffles:2.8.0" 
     cpu: threads
     memory: memSizeGb + " GB"
     disks: "local-disk " + diskSizeGb + " SSD"
