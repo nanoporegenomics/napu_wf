@@ -34,7 +34,7 @@ workflow run_sniffles_merge{
 task snifflesMerge_t {
   input {
     Array[File] snfFiles
-    Array[File] snfSampleIDs
+    Array[String] snfSampleIDs
     Int threads = 64
     File referenceFa
     String cohort 
